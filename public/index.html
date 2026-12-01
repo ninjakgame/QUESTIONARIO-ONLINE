@@ -1,36 +1,112 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Questionário</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#1b1f2a;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}@media(prefers-color-scheme:dark){body{background:#12141c;color:#eceef5}.card{background:#1b1e29!important;border-color:#2c3040!important}textarea{background:#12141c;color:#eceef5}.bar{background:#2a2f55!important}}main{max-width:720px;margin:0 auto;padding:16px}h1{font-size:1.5rem;margin:8px 0 4px}.sub{color:#667085;margin:0 0 16px}.card{background:#fff;border:1px solid #e3e6ee;border-radius:14px;padding:16px;margin-bottom:14px}.card h2{font-size:1.05rem;margin:0 0 10px}.msg{padding:10px 12px;border-radius:10px;background:#e0e7ff;color:#1b1f2a;margin-bottom:12px}
-label.op{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid #e3e6ee;border-radius:10px;margin-bottom:8px;cursor:pointer}
-label.op:has(input:checked){background:#e0e7ff;border-color:#4f46e5;color:#1b1f2a}
-textarea{width:100%;padding:10px;border:1px solid #e3e6ee;border-radius:10px;font:inherit}
-button{width:100%;padding:12px;border:0;border-radius:10px;background:#4f46e5;color:#fff;font:inherit;font-weight:600;cursor:pointer}button:disabled{opacity:.5}
-</style></head><body><main>
-<h1>Questionário</h1><p class="sub">Sua opinião é anônima e leva menos de um minuto.</p>
-<div id="f"></div>
+<title>Você já caiu em fake news ou golpe?</title>
+<style>
+:root{--ac:#6d5efc;--ac2:#22d3ee;--tx:#f8fafc;--mut:#a5b4fc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;padding:16px;color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(135deg,#0f172a,#1e1b4b,#0f172a);background-size:200% 200%;animation:bg 14s ease infinite}
+@keyframes bg{50%{background-position:100% 100%}}
+#app{width:100%;max-width:560px;margin:auto}
+.prog{height:8px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.pt{font-size:.85rem;color:var(--mut);margin:6px 0 14px;min-height:1.3em}
+.slide{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);border-radius:20px;padding:22px;animation:inR .45s cubic-bezier(.2,.8,.2,1)}
+.slide.back{animation-name:inL}
+@keyframes inR{from{opacity:0;transform:translateX(40px)}}
+@keyframes inL{from{opacity:0;transform:translateX(-40px)}}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 8px}
+h2{font-size:1.2rem;line-height:1.35;margin:0 0 16px}
+p{color:#cbd5e1;margin:0 0 16px}
+.hero{font-size:3.2rem;display:inline-block;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-5deg)}}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;margin-bottom:10px;border-radius:14px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:var(--tx);font:inherit;cursor:pointer;transition:transform .15s,background .2s,border-color .2s;animation:up .4s backwards}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.opt:hover{transform:translateY(-2px);border-color:var(--ac2)}
+.opt:active{transform:scale(.98)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:rgba(255,255,255,.1)}
+.opt.on{background:rgba(109,94,252,.35);border-color:var(--ac)}
+.opt.on .k{background:var(--ac);animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.4)}}
+.tip{margin:6px 0 14px;padding:12px 14px;border-radius:12px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);color:#e0f2fe;font-size:.92rem;animation:up .4s}
+.nav{display:flex;gap:10px;margin-top:8px}
+.btn{flex:1;padding:13px;border:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(90deg,var(--ac),#8b5cf6);box-shadow:0 6px 18px rgba(109,94,252,.4);transition:transform .15s,opacity .2s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{background:rgba(255,255,255,.1);box-shadow:none;flex:0 0 auto;padding:13px 18px}
+textarea{width:100%;min-height:110px;padding:12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:var(--tx);font:inherit;resize:vertical}
+.cnt{text-align:right;font-size:.8rem;color:var(--mut);margin-bottom:8px}
+.check{width:84px;height:84px;display:block;margin:0 auto 10px}
+.check circle{stroke:#22c55e;stroke-width:4;fill:none;stroke-dasharray:252;stroke-dashoffset:252;animation:dr .7s .1s forwards}
+.check path{stroke:#22c55e;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:dr .5s .7s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.end{text-align:center}.end ul{text-align:left;color:#cbd5e1;padding-left:20px}.end li{margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style></head><body>
+<div id="app"><div class="prog"><i id="pi"></i></div><div class="pt" id="pt"></div><div id="stage"></div></div>
 <script>
-var f=document.getElementById("f");
+var P=[],R={},i=-1,stage=document.getElementById("stage"),pi=document.getElementById("pi"),pt=document.getElementById("pt");
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function obrigado(){f.textContent="";f.appendChild(el("div","msg","Obrigado! Sua resposta foi registrada."))}
-var feito=false;try{feito=localStorage.getItem("respondeu")==="1"}catch(e){}
-if(feito)obrigado();
-else fetch("/api/perguntas").then(function(r){return r.json()}).then(function(P){
- P.forEach(function(q){
-  var c=el("div","card");c.appendChild(el("h2",null,q.t));
-  if(q.tipo==="opcao")q.ops.forEach(function(o){var l=el("label","op"),i=document.createElement("input");i.type="radio";i.name=q.id;i.value=o;l.appendChild(i);l.appendChild(el("span",null,o));c.appendChild(l)});
-  else{var t=document.createElement("textarea");t.rows=3;t.name=q.id;t.maxLength=500;c.appendChild(t)}
-  f.appendChild(c)});
- var b=el("button",null,"Enviar respostas");
- b.onclick=function(){
-  var a={},falta=false;
-  P.forEach(function(q){
-   if(q.tipo==="opcao"){var s=f.querySelector('input[name="'+q.id+'"]:checked');if(s)a[q.id]=s.value;else falta=true}
-   else a[q.id]=f.querySelector('textarea[name="'+q.id+'"]').value});
-  if(falta){alert("Responda todas as perguntas de escolha.");return}
-  b.disabled=true;
-  fetch("/api/responder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({a:a})})
-   .then(function(r){if(!r.ok)throw 0;try{localStorage.setItem("respondeu","1")}catch(e){}obrigado()})
-   .catch(function(){b.disabled=false;alert("Não foi possível enviar. Tente novamente.")})};
- f.appendChild(b)});
-</script></main></body></html>
+function prog(){var n=P.length;pi.style.width=(i<0?0:Math.min(100,Math.round(i*100/n)))+"%";pt.textContent=(i>=0&&i<n)?"Pergunta "+(i+1)+" de "+n:""}
+function slide(back){stage.textContent="";var s=el("div","slide"+(back?" back":""));stage.appendChild(s);return s}
+
+function intro(){
+ i=-1;prog();var s=slide();
+ s.appendChild(el("div","hero","🕵️"));
+ s.appendChild(el("h1",null,"Você já caiu em fake news ou golpe?"));
+ s.appendChild(el("p",null,"Responda em cerca de 1 minuto. Suas respostas são anônimas e ajudam a mostrar como isso acontece com tanta gente."));
+ var b=el("button","btn","Começar");b.onclick=function(){ir(0)};s.appendChild(b)}
+
+function ir(n,back){
+ i=n;if(n>=P.length)return fim();
+ var q=P[n],s=slide(back);prog();
+ s.appendChild(el("h2",null,q.t));
+ var box=el("div");s.appendChild(box);
+ var tip=el("div","tip","💡 "+(q.dica||""));tip.style.display="none";s.appendChild(tip);
+ var nav=el("div","nav"),nx=el("button","btn",n===P.length-1?"Enviar ✔":"Próxima →");
+ function ok(){var v=R[q.id];return q.tipo==="multi"?!!(v&&v.length):q.tipo==="opcao"?!!v:true}
+ function atualizar(){nx.disabled=!ok();if(q.dica&&ok()&&tip.style.display==="none")tip.style.display="block"}
+ var bs=[];
+ function pintar(){bs.forEach(function(x){var v=R[q.id];x.b.classList.toggle("on",q.tipo==="multi"?(v||[]).indexOf(x.o)>-1:v===x.o)})}
+ if(q.tipo==="texto"){
+  var t=document.createElement("textarea");t.maxLength=500;t.placeholder="Conte o que aconteceu (sem nomes nem dados pessoais)";t.value=R[q.id]||"";
+  var c=el("div","cnt",t.value.length+"/500");
+  t.oninput=function(){R[q.id]=t.value;c.textContent=t.value.length+"/500"};
+  box.appendChild(t);box.appendChild(c)
+ }else q.ops.forEach(function(o,k){
+  var b=el("button","opt");b.style.animationDelay=(k*60)+"ms";
+  b.appendChild(el("span","k",String.fromCharCode(65+k)));b.appendChild(el("span",null,o));
+  b.onclick=function(){
+   if(q.tipo==="opcao")R[q.id]=o;
+   else{
+    var v=(R[q.id]||[]).slice(),x=v.indexOf(o);
+    if(x>-1)v.splice(x,1);
+    else if(o===q.exclusivo)v=[o];
+    else{v=v.filter(function(y){return y!==q.exclusivo});v.push(o)}
+    R[q.id]=v}
+   pintar();atualizar()};
+  bs.push({b:b,o:o});box.appendChild(b)});
+ if(n>0){var bk=el("button","btn ghost","←");bk.onclick=function(){ir(n-1,true)};nav.appendChild(bk)}
+ nx.onclick=function(){n===P.length-1?enviar(nx):ir(n+1)};
+ nav.appendChild(nx);s.appendChild(nav);
+ pintar();
+ if(ok()&&q.tipo!=="texto")tip.style.display="block";
+ nx.disabled=!ok()}
+
+function enviar(btn){
+ btn.disabled=true;btn.textContent="Enviando...";
+ fetch("/api/responder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({a:R})})
+  .then(function(r){if(!r.ok)throw 0;try{localStorage.setItem("resp_fake","1")}catch(e){}fim()})
+  .catch(function(){btn.disabled=false;btn.textContent="Enviar ✔";alert("Não foi possível enviar. Tente novamente.")})}
+
+function fim(){
+ i=P.length;prog();var s=slide();s.className="slide end";
+ s.innerHTML='<svg class="check" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/><path d="M30 52 L45 66 L72 36"/></svg>';
+ s.appendChild(el("h1",null,"Obrigado por responder!"));
+ s.appendChild(el("p",null,"Para não cair em fake news ou golpes:"));
+ var u=el("ul");["Desconfie de urgência: “compartilhe agora” e “última chance” são sinais de alerta.","Confirme a notícia em jornais conhecidos ou em agências de checagem antes de repassar.","Nunca envie senhas, códigos ou Pix para quem chamou você por mensagem. Ligue você mesmo para o número oficial."].forEach(function(x){u.appendChild(el("li",null,x))});
+ s.appendChild(u)}
+
+fetch("/api/perguntas").then(function(r){return r.json()}).then(function(d){
+ P=d;var feito=false;try{feito=localStorage.getItem("resp_fake")==="1"}catch(e){}
+ feito?fim():intro()}).catch(function(){stage.appendChild(el("p",null,"Não foi possível carregar. Recarregue a página."))});
+</script></body></html>
