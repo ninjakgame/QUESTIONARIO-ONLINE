@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Questionário</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#1b1f2a;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}@media(prefers-color-scheme:dark){body{background:#12141c;color:#eceef5}.card{background:#1b1e29!important;border-color:#2c3040!important}textarea{background:#12141c;color:#eceef5}.bar{background:#2a2f55!important}}main{max-width:720px;margin:0 auto;padding:16px}h1{font-size:1.5rem;margin:8px 0 4px}.sub{color:#667085;margin:0 0 16px}.card{background:#fff;border:1px solid #e3e6ee;border-radius:14px;padding:16px;margin-bottom:14px}.card h2{font-size:1.05rem;margin:0 0 10px}.msg{padding:10px 12px;border-radius:10px;background:#e0e7ff;color:#1b1f2a;margin-bottom:12px}
+label.op{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid #e3e6ee;border-radius:10px;margin-bottom:8px;cursor:pointer}
+label.op:has(input:checked){background:#e0e7ff;border-color:#4f46e5;color:#1b1f2a}
+textarea{width:100%;padding:10px;border:1px solid #e3e6ee;border-radius:10px;font:inherit}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:#4f46e5;color:#fff;font:inherit;font-weight:600;cursor:pointer}button:disabled{opacity:.5}
+</style></head><body><main>
+<h1>Questionário</h1><p class="sub">Sua opinião é anônima e leva menos de um minuto.</p>
+<div id="f"></div>
+<script>
+var f=document.getElementById("f");
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function obrigado(){f.textContent="";f.appendChild(el("div","msg","Obrigado! Sua resposta foi registrada."))}
+var feito=false;try{feito=localStorage.getItem("respondeu")==="1"}catch(e){}
+if(feito)obrigado();
+else fetch("/api/perguntas").then(function(r){return r.json()}).then(function(P){
+ P.forEach(function(q){
+  var c=el("div","card");c.appendChild(el("h2",null,q.t));
+  if(q.tipo==="opcao")q.ops.forEach(function(o){var l=el("label","op"),i=document.createElement("input");i.type="radio";i.name=q.id;i.value=o;l.appendChild(i);l.appendChild(el("span",null,o));c.appendChild(l)});
+  else{var t=document.createElement("textarea");t.rows=3;t.name=q.id;t.maxLength=500;c.appendChild(t)}
+  f.appendChild(c)});
+ var b=el("button",null,"Enviar respostas");
+ b.onclick=function(){
+  var a={},falta=false;
+  P.forEach(function(q){
+   if(q.tipo==="opcao"){var s=f.querySelector('input[name="'+q.id+'"]:checked');if(s)a[q.id]=s.value;else falta=true}
+   else a[q.id]=f.querySelector('textarea[name="'+q.id+'"]').value});
+  if(falta){alert("Responda todas as perguntas de escolha.");return}
+  b.disabled=true;
+  fetch("/api/responder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({a:a})})
+   .then(function(r){if(!r.ok)throw 0;try{localStorage.setItem("respondeu","1")}catch(e){}obrigado()})
+   .catch(function(){b.disabled=false;alert("Não foi possível enviar. Tente novamente.")})};
+ f.appendChild(b)});
+</script></main></body></html>

@@ -1,0 +1,14 @@
+SISTEMA DE QUESTIONARIO COM RESULTADOS AO VIVO
+
+Arquivos:
+  server.js            -> servidor + PERGUNTAS (edite a lista no comeco do arquivo)
+  public/index.html    -> formulario que as pessoas respondem
+  private/admin.html   -> painel ao vivo (protegido por senha)
+  package.json         -> dependencias
+
+Para rodar (mais facil): edite as 2 linhas de iniciar.bat (Windows) ou iniciar.sh (Mac/Linux) e de dois cliques.
+
+Para rodar manualmente:
+  1) npm install
+  2) Defina ADMIN_SENHA e MONGODB_URI e rode: npm start
+  3) Formulario: http://localhost:3000   Painel: http://localhost:3000/admin

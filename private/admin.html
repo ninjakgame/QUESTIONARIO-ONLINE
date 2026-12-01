@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel ao vivo</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#1b1f2a;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}@media(prefers-color-scheme:dark){body{background:#12141c;color:#eceef5}.card{background:#1b1e29!important;border-color:#2c3040!important}textarea{background:#12141c;color:#eceef5}.bar{background:#2a2f55!important}}main{max-width:720px;margin:0 auto;padding:16px}h1{font-size:1.5rem;margin:8px 0 4px}.sub{color:#667085;margin:0 0 16px}.card{background:#fff;border:1px solid #e3e6ee;border-radius:14px;padding:16px;margin-bottom:14px}.card h2{font-size:1.05rem;margin:0 0 10px}.msg{padding:10px 12px;border-radius:10px;background:#e0e7ff;color:#1b1f2a;margin-bottom:12px}
+.live{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:12px}
+.dot{width:10px;height:10px;border-radius:50%;background:#16a34a;animation:pl 1.2s infinite}.off{background:#dc2626;animation:none}@keyframes pl{50%{opacity:.25}}
+.row{display:grid;grid-template-columns:minmax(80px,32%) 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:.92rem}
+.bar{height:20px;background:#e0e7ff;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#4f46e5;border-radius:6px;transition:width .5s}
+.n{color:#667085;white-space:nowrap}.txt{border-top:1px solid #e3e6ee;padding:8px 0;font-size:.92rem}
+</style></head><body><main>
+<h1>Painel ao vivo</h1>
+<div class="live"><b id="d" class="dot off"></b><span id="t">Conectando...</span></div>
+<div id="flash"></div><div id="r"></div>
+<script>
+var r=document.getElementById("r"),ant=null;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function pintar(s){
+ document.getElementById("d").className="dot";
+ document.getElementById("t").textContent="Ao vivo \u00b7 "+s.total+" respondentes";
+ if(ant!==null&&s.total>ant){var m=el("div","msg","Nova resposta recebida!");var fl=document.getElementById("flash");fl.textContent="";fl.appendChild(m);setTimeout(function(){fl.textContent=""},4000)}
+ ant=s.total;r.textContent="";
+ if(s.recentes.length){var f=el("div","card");f.appendChild(el("h2",null,"\u00daltimas respostas"));
+  s.recentes.forEach(function(x){f.appendChild(el("div","txt",new Date(x.ts).toLocaleTimeString("pt-BR")+" \u00b7 "+(x.q1||"\u2013")))});r.appendChild(f)}
+ s.perguntas.forEach(function(q){
+  var c=el("div","card");c.appendChild(el("h2",null,q.t));
+  if(q.tipo==="opcao"){
+   var tot=0;for(var k in q.contagem)tot+=q.contagem[k];
+   for(var o in q.contagem){var n=q.contagem[o],p=tot?Math.round(n*100/tot):0;
+    var w=el("div","row");w.appendChild(el("span",null,o));var b=el("div","bar"),i=document.createElement("i");i.style.width=p+"%";b.appendChild(i);w.appendChild(b);w.appendChild(el("span","n",n+" ("+p+"%)"));c.appendChild(w)}}
+  else{if(!q.textos.length)c.appendChild(el("div","n","Nenhum coment\u00e1rio ainda."));q.textos.forEach(function(x){c.appendChild(el("div","txt",x))})}
+  r.appendChild(c)})}
+var es=new EventSource("/api/stream");
+es.onmessage=function(e){pintar(JSON.parse(e.data))};
+es.onerror=function(){document.getElementById("d").className="dot off";document.getElementById("t").textContent="Reconectando..."};
+</script></main></body></html>
